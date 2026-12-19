@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Sparkles, Cake, Gift, ArrowRight, ShieldCheck, Zap, Music, Flame, Heart } from 'lucide-react';
+import { Sparkles, Cake, ArrowRight, ShieldCheck, Music, Flame, Heart, QrCode } from 'lucide-react';
 import Seo from '../components/Seo.jsx';
 
 const HIGHLIGHTS = [
@@ -21,7 +21,12 @@ const HIGHLIGHTS = [
   {
     icon: ShieldCheck,
     title: 'Easy to share',
-    desc: 'No account is needed. Send the link to the birthday person.',
+    desc: 'Send the link or a QR code. No account is needed.',
+  },
+  {
+    icon: QrCode,
+    title: 'Made to travel',
+    desc: 'Put the QR on a card, text it, or save it for a gift.',
   },
 ];
 
@@ -29,15 +34,15 @@ const STEPS = [
   { num: '01', title: 'Add names', desc: 'Tell us who the surprise is for and who it is from.' },
   { num: '02', title: 'Write a message', desc: 'Add a warm birthday message.' },
   { num: '03', title: 'Choose flowers', desc: 'Pick a bouquet and colors.' },
-  { num: '04', title: 'Review and share', desc: 'Check your surprise, then send the link.' },
+  { num: '04', title: 'Share the feeling', desc: 'Send the link or download a QR code.' },
 ];
 
 export default function Home() {
   return (
     <main className="page home-page">
       <Seo
-        title="Wishly — Minimal Birthday Surprise Pages"
-        description="Create an elegant, private birthday surprise page: wax-sealed letter, music, realistic cake and candles. No sign up required."
+        title="Wishly — A Birthday Feeling in One Link"
+        description="Lovingly vibe-coded to carry emotion across a single link. Create a personal birthday surprise with a letter, bouquet, music, and cake."
       />
 
       {/* Hero Section */}
@@ -45,16 +50,16 @@ export default function Home() {
         <div className="container hero-container">
           <div className="hero-badge">
             <Sparkles size={13} className="hero-badge-icon" />
-            <span>Frictionless birthday surprises</span>
+            <span>Lovingly vibe-coded</span>
           </div>
 
           <h1 className="hero-heading">
-            A heartfelt letter, a custom bouquet,<br />
-            <span className="hero-heading-gradient">and candles to blow.</span>
+            Turn one link into<br />
+            <span className="hero-heading-gradient">a moment they feel.</span>
           </h1>
 
           <p className="hero-subheading">
-            Make a birthday surprise with a personal letter, flowers, music, and a cake they can enjoy. No account is needed.
+            A personal letter, a bouquet, music, and cake—made for the person you want to make feel seen. Emotion over interface. One link is all it takes.
           </p>
 
           <div className="hero-actions">

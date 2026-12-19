@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   User,
@@ -13,7 +13,10 @@ import {
   ArrowLeft,
   Eye,
   ImageDown,
+  QrCode,
+  Download,
 } from 'lucide-react';
+import { QRCodeCanvas } from 'qrcode.react';
 import { THEMES, MESSAGE_TEMPLATES } from '../constants.js';
 import { FLOWERS, WRAPPING, RIBBONS, MAX_FLOWERS } from '../constants.js';
 import { createWish } from '../api.js';
@@ -41,6 +44,7 @@ export default function Create() {
   const [result, setResult] = useState(null);
   const [linkStorage, setLinkStorage] = useState('');
   const [copied, setCopied] = useState(false);
+  const qrCanvasRef = useRef(null);
 
   const handleNext = () => {
     setError('');
@@ -128,6 +132,72 @@ export default function Create() {
     }
   };
 
+  const downloadQr = () => {
+    const qrCanvas = qrCanvasRef.current?.querySelector('canvas');
+    if (!qrCanvas) return;
+
+    const output = document.createElement('canvas');
+    output.width = 900;
+    output.height = 1120;
+    const ctx = output.getContext('2d');
+    if (!ctx) return;
+
+    const accent = THEMES[theme]?.accent || '#b86f79';
+    ctx.fillStyle = '#f7f1ea';
+    ctx.fillRect(0, 0, output.width, output.height);
+
+    ctx.fillStyle = accent;
+    ctx.globalAlpha = 0.12;
+    ctx.beginPath();
+    ctx.arc(780, 70, 260, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(90, 1030, 220, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    ctx.fillStyle = '#fffdf9';
+    ctx.beginPath();
+    ctx.roundRect(70, 70, 760, 980, 36);
+    ctx.fill();
+
+    ctx.fillStyle = accent;
+    ctx.font = '700 28px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('A LITTLE BIRTHDAY FEELING', 450, 155);
+
+    ctx.fillStyle = '#3e302a';
+    ctx.font = '600 62px Georgia';
+    ctx.fillText(`For ${result.recipientName}`, 450, 245);
+
+    ctx.fillStyle = '#fffdf9';
+    ctx.strokeStyle = '#e7ddd3';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(210, 320, 480, 480, 28);
+    ctx.fill();
+    ctx.stroke();
+    ctx.drawImage(qrCanvas, 240, 350, 420, 420);
+
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    ctx.arc(450, 850, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#81766e';
+    ctx.font = '700 25px sans-serif';
+    ctx.letterSpacing = '4px';
+    ctx.fillText('SCAN TO OPEN', 450, 905);
+
+    ctx.fillStyle = '#3e302a';
+    ctx.font = '600 40px Georgia';
+    ctx.fillText('Wishly', 450, 985);
+
+    const link = document.createElement('a');
+    link.download = `wishly-${result.recipientName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'birthday'}-qr.png`;
+    link.href = output.toDataURL('image/png');
+    link.click();
+  };
+
   return (
     <div className="page create-page">
       <Seo
@@ -162,23 +232,45 @@ export default function Create() {
             )}
             {error && <div className="alert-box error" role="alert">{error}</div>}
 
-            {/* Link Box */}
-            <div className="link-box">
-              <input
-                type="text"
-                readOnly
-                value={surpriseUrl}
-                className="link-input"
-                aria-label="Surprise Link"
-              />
-              <button
-                type="button"
-                className="btn btn-secondary btn-copy"
-                onClick={copyToClipboard}
-              >
-                {copied ? <Check size={15} /> : <Copy size={15} />}
-                <span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span>
-              </button>
+            <div className="share-panel">
+              <div className="share-panel-copy">
+                <span className="share-panel-kicker"><QrCode size={14} /> Scan to open</span>
+                <h2>Their little moment is ready.</h2>
+                <p>Send the link, or place this QR code on a card or gift.</p>
+                <div className="link-box">
+                  <input
+                    type="text"
+                    readOnly
+                    value={surpriseUrl}
+                    className="link-input"
+                    aria-label="Surprise Link"
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-copy"
+                    onClick={copyToClipboard}
+                  >
+                    {copied ? <Check size={15} /> : <Copy size={15} />}
+                    <span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span>
+                  </button>
+                </div>
+              </div>
+              <div className="qr-card">
+                <span className="qr-card-kicker">A wish for {result.recipientName}</span>
+                <div className="qr-code" ref={qrCanvasRef} data-wishly-qr>
+                  <QRCodeCanvas
+                    value={surpriseUrl}
+                    size={220}
+                    level="H"
+                    marginSize={3}
+                    fgColor={THEMES[theme]?.accent || '#b86f79'}
+                    bgColor="#fffdf9"
+                  />
+                </div>
+                <button type="button" className="btn btn-secondary btn-sm qr-download" onClick={downloadQr}>
+                  <Download size={15} /> Download QR
+                </button>
+              </div>
             </div>
 
             {/* Action Buttons */}
